@@ -1,7 +1,8 @@
-from django.test import TestCase, Client
-from django.urls import reverse
 from django.contrib.auth.models import User
 from django.contrib.messages import get_messages
+from django.test import Client, TestCase
+from django.urls import reverse
+
 from .forms import SignUpForm
 
 
@@ -52,3 +53,9 @@ class SignUpViewTests(TestCase):
         # Fields username and email should be preserved in response HTML
         self.assertContains(response, 'value="testuser1"')
         self.assertContains(response, 'value="test@example.com"')
+
+    def test_base_template_includes_double_submit_guard_script(self):
+        response = self.client.get(self.signup_url)
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "data-submitting")
+        self.assertContains(response, "spinner-border")
