@@ -1,6 +1,6 @@
 [project]
 name = "to-do-notes"
-version = "0.1.0"
+version = "0.0.1"
 description = "Faça listas de tarefas e notas em texto de forma prática"
 readme = "README.md"
 requires-python = ">=3.12"
