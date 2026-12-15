@@ -1,36 +1,45 @@
 {% extends 'base.html' %}
-{% block page_title %}Detalhes da Nota{% endblock page_title %}
+{% block page_title %}{{ note.title }} — Detalhes da Nota{% endblock page_title %}
 
 {% block content %}
-    <style>
-        .note-body p {
-            text-indent: 2rem; /* Tamanho do parágrafo (aprox 4 espaços) */
-            margin-bottom: 0.5rem; /* Espaço entre parágrafos */
-            text-align: justify;
-        }
-    </style>
-    <div class="container py-5">
-        <div class="card shadow-sm">
-            <div class="card-body">
-                <h1 class="card-title display-4">{{ note.title }}</h1>
-                
-                <h6 class="card-subtitle mb-3 text-body-secondary">
-                    Criado em: {{ note.created_at|date:"d/m/Y H:i" }}
-                </h6>
-                
-                <hr>
-                
-                <div class="card-text fs-5 note-body">
-                    {{ note.body | linebreaks }}
-                </div>
-                
-                <div class="mt-4">
-                    <a href="{% url 'note_list' %}" class="btn btn-secondary">Voltar</a>
-                    <a href="{% url 'note_update' note.pk %}" class="btn btn-primary">Editar</a>
-                    <a href="{% url 'note_delete' note.pk %}" class="btn btn-danger">Excluir</a>
-                </div>
+<style>
+    .note-body p {
+        text-indent: 2rem;
+        margin-bottom: 0.75rem;
+        text-align: justify;
+    }
+</style>
 
-            </div>
+<div class="mx-auto" style="max-width: 820px;">
+    <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+        <a href="{% url 'note_list' %}" class="btn btn-outline-secondary btn-sm">
+            <i class="bi bi-arrow-left me-1" aria-hidden="true"></i>
+            <span>Voltar</span>
+        </a>
+        <div class="d-inline-flex align-items-center gap-2">
+            <a href="{% url 'note_update' note.pk %}" class="btn btn-outline-secondary btn-sm">
+                <i class="bi bi-pencil me-1" aria-hidden="true"></i>
+                <span>Editar</span>
+            </a>
+            <a href="{% url 'note_delete' note.pk %}" class="btn btn-outline-danger btn-sm">
+                <i class="bi bi-trash3 me-1" aria-hidden="true"></i>
+                <span>Excluir</span>
+            </a>
         </div>
     </div>
+
+    <article class="page-card p-4 p-md-5">
+        <header class="pb-3 mb-4 border-bottom">
+            <h1 class="h2 mb-2">{{ note.title }}</h1>
+            <div class="text-body-secondary small d-flex align-items-center gap-1">
+                <i class="bi bi-calendar3 me-1" aria-hidden="true"></i>
+                <span>Criado em {{ note.created_at|date:"d/m/Y H:i" }}</span>
+            </div>
+        </header>
+
+        <div class="fs-5 lh-base note-body">
+            {{ note.body|linebreaks }}
+        </div>
+    </article>
+</div>
 {% endblock %}
