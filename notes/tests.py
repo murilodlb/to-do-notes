@@ -70,7 +70,7 @@ class NoteFormBulkAndUITests(TestCase):
         Note.objects.create(title="Segura", body="Texto", user=self.user)
         resp = self.client.post(
             reverse("note_bulk_action"),
-            {"action": "delete", "selected_ids": ["invalid", "", "١"]},
+            {"action": "delete", "selected_ids": ["invalid", "", "١", "9223372036854775808"]},
         )
         self.assertEqual(resp.status_code, 302)
         self.assertEqual(Note.objects.filter(user=self.user).count(), 1)

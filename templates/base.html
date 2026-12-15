@@ -51,6 +51,10 @@
                 background-color: rgba(var(--bs-primary-rgb), 0.08);
             }
 
+            .table > tbody > tr.hover-reveal-item.is-selected > * {
+                --bs-table-accent-bg: rgba(var(--bs-primary-rgb), 0.08);
+            }
+
             .hover-actions {
                 opacity: 0;
                 transition: opacity 0.15s ease;
@@ -345,6 +349,16 @@
 
                     form.setAttribute('data-submitting', 'true');
 
+                    form.querySelectorAll('[data-submitter-mirror="true"]').forEach(el => el.remove());
+                    if (event.submitter && event.submitter.name) {
+                        const mirror = document.createElement('input');
+                        mirror.type = 'hidden';
+                        mirror.name = event.submitter.name;
+                        mirror.value = event.submitter.value || '';
+                        mirror.setAttribute('data-submitter-mirror', 'true');
+                        form.appendChild(mirror);
+                    }
+
                     form.querySelectorAll('button[type="submit"], input[type="submit"]').forEach(btn => {
                         btn.disabled = true;
                         btn.setAttribute('aria-busy', 'true');
@@ -380,6 +394,7 @@
                     document.querySelectorAll('[data-submitting="true"]').forEach(el => {
                         el.removeAttribute('data-submitting');
                         if (el instanceof HTMLFormElement) {
+                            el.querySelectorAll('[data-submitter-mirror="true"]').forEach(mirror => mirror.remove());
                             el.querySelectorAll('button[type="submit"], input[type="submit"]').forEach(btn => {
                                 btn.disabled = false;
                                 btn.removeAttribute('aria-busy');

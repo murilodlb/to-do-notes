@@ -191,3 +191,41 @@ class TodoBulkAndUIRedesignTests(TestCase):
         self.assertEqual(resp_bulk.status_code, 302)
         self.assertIn(reverse("login"), resp_bulk.url)
         self.assertTrue(Todo.objects.filter(pk=todo.pk).exists())
+
+    def test_bulk_complete_only_already_finished_todos_flashes_info_message(self):
+        from django.contrib.messages import INFO, get_messages
+        from django.urls import reverse
+
+        past_date = date.today() - timedelta(days=5)
+        t1 = Todo.objects.create(title="Já pronta 1", user=self.user, finished_at=past_date)
+        t2 = Todo.objects.create(title="Já pronta 2", user=self.user, finished_at=past_date)
+
+        resp = self.client.post(
+            reverse("todo_bulk_action"),
+            {"action": "complete", "selected_ids": [str(t1.pk), str(t2.pk)]},
+        )
+        self.assertEqual(resp.status_code, 302)
+        t1.refresh_from_db()
+        t2.refresh_from_db()
+        self.assertEqual(t1.finished_at, past_date)
+        self.assertEqual(t2.finished_at, past_date)
+
+        msgs = list(get_messages(resp.wsgi_request))
+        self.assertEqual(len(msgs), 1)
+        self.assertEqual(msgs[0].level, INFO)
+        self.assertEqual(str(msgs[0]), "As tarefas selecionadas já estavam concluídas.")
+
+    def test_bulk_action_ignores_oversized_integer_ids(self):
+        from django.contrib.messages import WARNING, get_messages
+        from django.urls import reverse
+
+        todo = Todo.objects.create(title="Normal", user=self.user)
+        resp = self.client.post(
+            reverse("todo_bulk_action"),
+            {"action": "delete", "selected_ids": ["9223372036854775808", "99999999999999999999"]},
+        )
+        self.assertEqual(resp.status_code, 302)
+        self.assertTrue(Todo.objects.filter(pk=todo.pk).exists())
+        msgs = list(get_messages(resp.wsgi_request))
+        self.assertEqual(len(msgs), 1)
+        self.assertEqual(msgs[0].level, WARNING)

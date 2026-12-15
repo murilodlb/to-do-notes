@@ -59,6 +59,12 @@ class SignUpViewTests(TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, "data-submitting")
         self.assertContains(response, "spinner-border")
+        self.assertContains(response, "data-submitter-mirror")
+        html = response.content.decode("utf-8")
+        submit_idx = html.index("document.addEventListener('submit'")
+        pageshow_idx = html.index("window.addEventListener('pageshow'")
+        self.assertIn("data-submitter-mirror", html[submit_idx:pageshow_idx])
+        self.assertIn("data-submitter-mirror", html[pageshow_idx:])
 
     def test_base_template_has_single_main_landmark_and_ui_controllers(self):
         response = self.client.get(self.signup_url)
@@ -67,6 +73,8 @@ class SignUpViewTests(TestCase):
         self.assertEqual(html.count("<main"), 1)
         self.assertIn("page-card", html)
         self.assertIn("hover-reveal-item", html)
+        self.assertIn(".table > tbody > tr.hover-reveal-item.is-selected > *", html)
+        self.assertIn("--bs-table-accent-bg: rgba(var(--bs-primary-rgb), 0.08);", html)
         self.assertIn("hover-actions", html)
         self.assertIn("btn-icon", html)
         self.assertIn("btn-icon-success", html)
@@ -172,6 +180,7 @@ class ScreenAppearanceAndAccessibilityTests(TestCase):
             reverse("login"),
             reverse("signup"),
             reverse("password_reset"),
+            reverse("password_reset_done"),
             reverse("password_reset_complete"),
         ]
 
@@ -184,4 +193,5 @@ class ScreenAppearanceAndAccessibilityTests(TestCase):
 
         self.assertContains(self.client.get(reverse("todo_create")), "page-card")
         self.assertContains(self.client.get(reverse("note_create")), "page-card")
+        self.assertContains(self.client.get(reverse("password_reset_done")), "page-card")
 

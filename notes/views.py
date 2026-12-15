@@ -64,11 +64,19 @@ class NoteBulkActionView(LoginRequiredMixin, View):
     """Handle bulk deletion of user-owned notes."""
 
     def post(self, request):
-        valid_ids = [int(v) for v in request.POST.getlist("selected_ids") if v.isascii() and v.isdigit()]
+        valid_ids = [
+            int(v)
+            for v in request.POST.getlist("selected_ids")
+            if v.isascii() and v.isdigit() and int(v) <= 9223372036854775807
+        ]
         action = request.POST.get("action")
-        qs = Note.objects.for_user(request.user).filter(pk__in=valid_ids)
 
-        if action != "delete" or not valid_ids or not qs.exists():
+        if action != "delete" or not valid_ids:
+            messages.warning(request, "Nenhuma nota válida foi selecionada.")
+            return redirect("note_list")
+
+        qs = Note.objects.for_user(request.user).filter(pk__in=valid_ids)
+        if not qs.exists():
             messages.warning(request, "Nenhuma nota válida foi selecionada.")
             return redirect("note_list")
 
