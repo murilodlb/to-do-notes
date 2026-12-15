@@ -59,3 +59,46 @@ class SignUpViewTests(TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, "data-submitting")
         self.assertContains(response, "spinner-border")
+
+    def test_base_template_has_single_main_landmark_and_ui_controllers(self):
+        response = self.client.get(self.signup_url)
+        self.assertEqual(response.status_code, 200)
+        html = response.content.decode("utf-8")
+        self.assertEqual(html.count("<main"), 1)
+        self.assertIn("page-card", html)
+        self.assertIn("hover-reveal-item", html)
+        self.assertIn("hover-actions", html)
+        self.assertIn("btn-icon", html)
+        self.assertIn("btn-icon-success", html)
+        self.assertIn("btn-icon-danger", html)
+        self.assertIn("bulk-toolbar", html)
+        self.assertIn("data-bulk-container", html)
+        self.assertIn("data-select-all", html)
+        self.assertIn("data-bulk-checkbox", html)
+        self.assertIn("data-bulk-toolbar", html)
+        self.assertIn("data-bulk-count", html)
+        self.assertIn("data-bulk-clear", html)
+        self.assertIn("icon-label", html)
+        self.assertIn("<span>Claro</span>", html)
+        self.assertIn("<span>Escuro</span>", html)
+        self.assertIn("<span>Automático</span>", html)
+        self.assertIn("<span>Entrar</span>", html)
+        self.assertIn('<span class="visually-hidden">Alternar navegação</span>', html)
+
+    def test_base_template_authenticated_and_alert_button_spans(self):
+        user = User.objects.create_user(username="navuser", password="ComplexPass123!@")
+        self.client.force_login(user)
+        response = self.client.get(reverse("home"))
+        self.assertEqual(response.status_code, 200)
+        html = response.content.decode("utf-8")
+        self.assertIn("<span>Sair</span>", html)
+
+        self.client.logout()
+        error_response = self.client.post(self.signup_url, {
+            "username": "testuser1",
+            "email": "test@example.com",
+            "password1": "123",
+            "password2": "123",
+        })
+        self.assertEqual(error_response.status_code, 200)
+        self.assertContains(error_response, '<span class="visually-hidden">Fechar alerta</span>')
