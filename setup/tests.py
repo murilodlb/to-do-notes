@@ -112,3 +112,76 @@ class SignUpViewTests(TestCase):
         })
         self.assertEqual(error_response.status_code, 200)
         self.assertContains(error_response, '<span class="visually-hidden">Fechar alerta</span>')
+
+
+class ScreenAppearanceAndAccessibilityTests(TestCase):
+    def setUp(self):
+        self.user = User.objects.create_user(username="uiuser", password="securepassword123")
+        self.client.force_login(self.user)
+
+    def test_every_button_across_screens_has_descriptive_span_and_clean_layout(self):
+        from html.parser import HTMLParser
+        from notes.models import Note
+        from todos.models import Todo
+
+        todo = Todo.objects.create(title="Tarefa UI", user=self.user)
+        note = Note.objects.create(title="Nota UI", body="Conteúdo UI", user=self.user)
+
+        class ButtonSpanChecker(HTMLParser):
+            def __init__(self):
+                super().__init__()
+                self.in_button = False
+                self.button_depth = 0
+                self.has_span = False
+                self.current_attrs = {}
+                self.failures = []
+
+            def handle_starttag(self, tag, attrs):
+                attr_dict = dict(attrs)
+                classes = attr_dict.get("class", "").split()
+                is_btn = tag == "button" or (tag == "a" and ("btn" in classes or "btn-icon" in classes))
+                if is_btn and not self.in_button:
+                    self.in_button = True
+                    self.button_depth = 1
+                    self.has_span = False
+                    self.current_attrs = attr_dict
+                elif self.in_button:
+                    self.button_depth += 1
+                    if tag == "span":
+                        self.has_span = True
+
+            def handle_endtag(self, tag):
+                if self.in_button:
+                    self.button_depth -= 1
+                    if self.button_depth == 0:
+                        if not self.has_span:
+                            self.failures.append(self.current_attrs)
+                        self.in_button = False
+
+        urls = [
+            reverse("home"),
+            reverse("todo_list"),
+            reverse("todo_create"),
+            reverse("todo_update", args=[todo.pk]),
+            reverse("todo_delete", args=[todo.pk]),
+            reverse("note_list"),
+            reverse("note_create"),
+            reverse("note_update", args=[note.pk]),
+            reverse("note_detail", args=[note.pk]),
+            reverse("note_delete", args=[note.pk]),
+            reverse("login"),
+            reverse("signup"),
+            reverse("password_reset"),
+            reverse("password_reset_complete"),
+        ]
+
+        for url in urls:
+            resp = self.client.get(url)
+            self.assertEqual(resp.status_code, 200, f"Failed GET {url}")
+            checker = ButtonSpanChecker()
+            checker.feed(resp.content.decode("utf-8"))
+            self.assertEqual(checker.failures, [], f"Buttons missing <span> on {url}: {checker.failures}")
+
+        self.assertContains(self.client.get(reverse("todo_create")), "page-card")
+        self.assertContains(self.client.get(reverse("note_create")), "page-card")
+
