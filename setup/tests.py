@@ -84,6 +84,16 @@ class SignUpViewTests(TestCase):
         self.assertIn("<span>Automático</span>", html)
         self.assertIn("<span>Entrar</span>", html)
         self.assertIn('<span class="visually-hidden">Alternar navegação</span>', html)
+        self.assertIn("#bd-theme .icon-label", html)
+        self.assertIn("#bd-theme:hover .icon-label", html)
+        theme_btn_start = html.index('id="bd-theme"')
+        theme_btn_end = html.index("</button>", theme_btn_start)
+        theme_btn_html = html[theme_btn_start:theme_btn_end]
+        self.assertIn("icon-label", theme_btn_html)
+        self.assertIn('id="bd-theme-text"', theme_btn_html)
+        self.assertIn("Alternar tema", theme_btn_html)
+        self.assertNotIn("d-lg-none", theme_btn_html)
+        self.assertNotIn("d-none", theme_btn_html)
 
     def test_base_template_authenticated_and_alert_button_spans(self):
         user = User.objects.create_user(username="navuser", password="ComplexPass123!@")

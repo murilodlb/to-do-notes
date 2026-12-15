@@ -95,7 +95,8 @@
                 background-color: rgba(var(--bs-danger-rgb), 0.12);
             }
 
-            .btn-icon .icon-label {
+            .btn-icon .icon-label,
+            #bd-theme .icon-label {
                 position: absolute;
                 bottom: calc(100% + 6px);
                 left: 50%;
@@ -114,9 +115,36 @@
             }
 
             .btn-icon:hover .icon-label,
-            .btn-icon:focus-visible .icon-label {
+            .btn-icon:focus-visible .icon-label,
+            #bd-theme:hover .icon-label,
+            #bd-theme:focus-visible .icon-label {
                 opacity: 1;
                 transform: translateX(-50%) translateY(0);
+            }
+
+            #bd-theme .icon-label {
+                top: calc(100% + 6px);
+                bottom: auto;
+                transform: translateX(-50%) translateY(-4px);
+            }
+
+            @media (max-width: 991.98px) {
+                #bd-theme .icon-label {
+                    position: static;
+                    transform: none;
+                    padding: 0;
+                    font-size: inherit;
+                    font-weight: inherit;
+                    background-color: transparent;
+                    color: inherit;
+                    opacity: 1;
+                    pointer-events: auto;
+                }
+
+                #bd-theme:hover .icon-label,
+                #bd-theme:focus-visible .icon-label {
+                    transform: none;
+                }
             }
 
             .bulk-toolbar {
@@ -147,14 +175,14 @@
                     <ul class="navbar-nav ms-auto mb-2 mb-lg-0 align-items-center">
                         <!-- Seletor de Tema -->
                         <li class="nav-item dropdown me-2">
-                            <button class="btn btn-link nav-link dropdown-toggle d-flex align-items-center py-2 px-0 px-lg-2"
+                            <button class="btn btn-link nav-link dropdown-toggle d-flex align-items-center py-2 px-0 px-lg-2 position-relative"
                                     id="bd-theme"
                                     type="button"
                                     aria-expanded="false"
                                     data-bs-toggle="dropdown"
                                     aria-label="Alternar tema">
                                 <i class="bi bi-circle-half my-1 theme-icon-active"></i>
-                                <span class="d-lg-none ms-2" id="bd-theme-text">Alternar tema</span>
+                                <span class="icon-label ms-2 ms-lg-0" id="bd-theme-text">Alternar tema</span>
                             </button>
                             <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="bd-theme">
                                 <li>
