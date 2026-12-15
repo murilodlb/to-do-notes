@@ -11,6 +11,7 @@ from notes.views import (
     NoteUpdateView,
 )
 from todos.views import (
+    TodoBulkActionView,
     TodoCompleteView,
     TodoCreateView,
     TodoDeleteView,
@@ -29,6 +30,7 @@ urlpatterns = [
     path("todos/update/<int:pk>", TodoUpdateView.as_view(), name="todo_update"),
     path("todos/delete/<int:pk>", TodoDeleteView.as_view(), name="todo_delete"),
     path("todos/complete/<int:pk>", TodoCompleteView.as_view(), name="todo_complete"),
+    path("todos/bulk", TodoBulkActionView.as_view(), name="todo_bulk_action"),
 
     path("notes/", NoteListView.as_view(), name="note_list"),
     path("notes/create", NoteCreateView.as_view(), name="note_create"),

@@ -1,3 +1,6 @@
+from datetime import date
+
+from django.contrib import messages
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.contrib.messages.views import SuccessMessageMixin
 from django.shortcuts import get_object_or_404, redirect
@@ -31,14 +34,41 @@ class TodoUpdateView(LoginRequiredMixin, SuccessMessageMixin, UpdateView):
     success_url = reverse_lazy("todo_list")
     success_message = "Tarefa atualizada com sucesso!"
 
+    def get_queryset(self):
+        return Todo.objects.for_user(self.request.user)  # type: ignore
+
 
 class TodoDeleteView(LoginRequiredMixin, SuccessMessageMixin, DeleteView):
     model = Todo
     success_url = reverse_lazy("todo_list")
     success_message = "Tarefa excluída com sucesso!"
 
-class TodoCompleteView(View):
+    def get_queryset(self):
+        return Todo.objects.for_user(self.request.user)  # type: ignore
+
+
+class TodoCompleteView(LoginRequiredMixin, View):
     def get(self, request, pk):
-        todo = get_object_or_404(Todo, pk=pk)
+        todo = get_object_or_404(Todo.objects.for_user(request.user), pk=pk)
         todo.mark_as_finished()
+        return redirect("todo_list")
+
+
+class TodoBulkActionView(LoginRequiredMixin, View):
+    def post(self, request):
+        valid_ids = [int(v) for v in request.POST.getlist("selected_ids") if v.isascii() and v.isdigit()]
+        action = request.POST.get("action")
+        qs = Todo.objects.for_user(request.user).filter(pk__in=valid_ids)
+
+        if not valid_ids or action not in {"complete", "delete"} or not qs.exists():
+            messages.warning(request, "Nenhuma tarefa válida foi selecionada.")
+            return redirect("todo_list")
+
+        if action == "complete":
+            qs.filter(finished_at__isnull=True).update(finished_at=date.today())
+            messages.success(request, "Tarefas selecionadas concluídas com sucesso!")
+        elif action == "delete":
+            qs.delete()
+            messages.success(request, "Tarefas selecionadas excluídas com sucesso!")
+
         return redirect("todo_list")
