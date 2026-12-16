@@ -35,6 +35,129 @@
 
         <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB" crossorigin="anonymous">
         <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css">
+        <style>
+            .page-card {
+                border-radius: 0.875rem;
+                border: 1px solid var(--bs-border-color);
+                background: var(--bs-body-bg);
+            }
+
+            .hover-reveal-item {
+                transition: background-color 0.15s ease, border-color 0.15s ease;
+                cursor: pointer;
+            }
+
+            .hover-reveal-item.is-selected {
+                background-color: rgba(var(--bs-primary-rgb), 0.08);
+            }
+
+            .table > tbody > tr.hover-reveal-item.is-selected > * {
+                --bs-table-accent-bg: rgba(var(--bs-primary-rgb), 0.08);
+            }
+
+            .hover-actions {
+                opacity: 0;
+                transition: opacity 0.15s ease;
+            }
+
+            .hover-reveal-item:hover .hover-actions,
+            .hover-reveal-item:focus-within .hover-actions,
+            .hover-reveal-item.is-active .hover-actions {
+                opacity: 1;
+            }
+
+            .btn-icon {
+                position: relative;
+                display: inline-flex;
+                align-items: center;
+                justify-content: center;
+                width: 2rem;
+                height: 2rem;
+                border-radius: 0.5rem;
+                border: none;
+                background: transparent;
+                color: var(--bs-secondary-color);
+                text-decoration: none;
+                transition: background-color 0.15s ease, color 0.15s ease;
+            }
+
+            .btn-icon:hover,
+            .btn-icon:focus-visible {
+                background-color: var(--bs-tertiary-bg);
+                color: var(--bs-emphasis-color);
+            }
+
+            .btn-icon-success:hover,
+            .btn-icon-success:focus-visible {
+                color: var(--bs-success);
+                background-color: rgba(var(--bs-success-rgb), 0.12);
+            }
+
+            .btn-icon-danger:hover,
+            .btn-icon-danger:focus-visible {
+                color: var(--bs-danger);
+                background-color: rgba(var(--bs-danger-rgb), 0.12);
+            }
+
+            .btn-icon .icon-label,
+            #bd-theme .icon-label {
+                position: absolute;
+                bottom: calc(100% + 6px);
+                left: 50%;
+                transform: translateX(-50%) translateY(4px);
+                padding: 0.2rem 0.5rem;
+                border-radius: 0.375rem;
+                font-size: 0.75rem;
+                font-weight: 500;
+                white-space: nowrap;
+                background-color: var(--bs-emphasis-color);
+                color: var(--bs-body-bg);
+                opacity: 0;
+                pointer-events: none;
+                transition: opacity 0.15s ease, transform 0.15s ease;
+                z-index: 20;
+            }
+
+            .btn-icon:hover .icon-label,
+            .btn-icon:focus-visible .icon-label,
+            #bd-theme:hover .icon-label,
+            #bd-theme:focus-visible .icon-label {
+                opacity: 1;
+                transform: translateX(-50%) translateY(0);
+            }
+
+            #bd-theme .icon-label {
+                top: calc(100% + 6px);
+                bottom: auto;
+                transform: translateX(-50%) translateY(-4px);
+            }
+
+            @media (max-width: 991.98px) {
+                #bd-theme .icon-label {
+                    position: static;
+                    transform: none;
+                    padding: 0;
+                    font-size: inherit;
+                    font-weight: inherit;
+                    background-color: transparent;
+                    color: inherit;
+                    opacity: 1;
+                    pointer-events: auto;
+                }
+
+                #bd-theme:hover .icon-label,
+                #bd-theme:focus-visible .icon-label {
+                    transform: none;
+                }
+            }
+
+            .bulk-toolbar {
+                background-color: var(--bs-tertiary-bg);
+                border: 1px solid var(--bs-border-color);
+                border-radius: 0.75rem;
+                padding: 0.5rem 0.875rem;
+            }
+        </style>
     </head>
     <body>
         <nav class="navbar navbar-expand-lg bg-body-tertiary mb-2 border-bottom">
@@ -42,6 +165,7 @@
                 <a class="navbar-brand fw-semibold" href="{% url 'home' %}">To Do Notes</a>
                 <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarSupportedContent" aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Alternar navegação">
                     <span class="navbar-toggler-icon"></span>
+                    <span class="visually-hidden">Alternar navegação</span>
                 </button>
                 <div class="collapse navbar-collapse" id="navbarSupportedContent">
                     <ul class="navbar-nav me-auto mb-2 mb-lg-0">
@@ -55,32 +179,32 @@
                     <ul class="navbar-nav ms-auto mb-2 mb-lg-0 align-items-center">
                         <!-- Seletor de Tema -->
                         <li class="nav-item dropdown me-2">
-                            <button class="btn btn-link nav-link dropdown-toggle d-flex align-items-center py-2 px-0 px-lg-2"
+                            <button class="btn btn-link nav-link dropdown-toggle d-flex align-items-center py-2 px-0 px-lg-2 position-relative"
                                     id="bd-theme"
                                     type="button"
                                     aria-expanded="false"
                                     data-bs-toggle="dropdown"
                                     aria-label="Alternar tema">
                                 <i class="bi bi-circle-half my-1 theme-icon-active"></i>
-                                <span class="d-lg-none ms-2" id="bd-theme-text">Alternar tema</span>
+                                <span class="icon-label ms-2 ms-lg-0" id="bd-theme-text">Alternar tema</span>
                             </button>
                             <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="bd-theme">
                                 <li>
                                     <button type="button" class="dropdown-item d-flex align-items-center" data-bs-theme-value="light">
                                         <i class="bi bi-sun-fill me-2 opacity-75" data-icon-class="bi-sun-fill"></i>
-                                        Claro
+                                        <span>Claro</span>
                                     </button>
                                 </li>
                                 <li>
                                     <button type="button" class="dropdown-item d-flex align-items-center" data-bs-theme-value="dark">
                                         <i class="bi bi-moon-stars-fill me-2 opacity-75" data-icon-class="bi-moon-stars-fill"></i>
-                                        Escuro
+                                        <span>Escuro</span>
                                     </button>
                                 </li>
                                 <li>
                                     <button type="button" class="dropdown-item d-flex align-items-center" data-bs-theme-value="auto">
                                         <i class="bi bi-circle-half me-2 opacity-75" data-icon-class="bi-circle-half"></i>
-                                        Automático
+                                        <span>Automático</span>
                                     </button>
                                 </li>
                             </ul>
@@ -96,14 +220,14 @@
                                 <form action="{% url 'logout' %}" method="post" class="d-flex">
                                     {% csrf_token %}
                                     <button type="submit" class="btn btn-outline-secondary btn-sm">
-                                        Sair <i class="bi bi-box-arrow-left"></i>
+                                        <span>Sair</span> <i class="bi bi-box-arrow-left"></i>
                                     </button>
                                 </form>
                             </li>
                         {% else %}
                             <li class="nav-item">
                                 <button onclick="location.href='{% url 'login' %}'" class="btn btn-outline-primary btn-sm">
-                                    Entrar <i class="bi bi-box-arrow-in-right"></i>
+                                    <span>Entrar</span> <i class="bi bi-box-arrow-in-right"></i>
                                 </button>
                             </li>
                         {% endif %}
@@ -112,20 +236,18 @@
             </div>
         </nav>
 
-        <main class="container mt-4">
-
+        <main class="container py-4">
             {% if messages %}
                 {% for message in messages %}
                     <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
                         {{ message|safe }}
-                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close">
+                            <span class="visually-hidden">Fechar alerta</span>
+                        </button>
                     </div>
                 {% endfor %}
             {% endif %}
 
-        </main>
-
-        <main class="container">
             {% block content %}{% endblock content %}
         </main>
 
@@ -227,6 +349,16 @@
 
                     form.setAttribute('data-submitting', 'true');
 
+                    form.querySelectorAll('[data-submitter-mirror="true"]').forEach(el => el.remove());
+                    if (event.submitter && event.submitter.name) {
+                        const mirror = document.createElement('input');
+                        mirror.type = 'hidden';
+                        mirror.name = event.submitter.name;
+                        mirror.value = event.submitter.value || '';
+                        mirror.setAttribute('data-submitter-mirror', 'true');
+                        form.appendChild(mirror);
+                    }
+
                     form.querySelectorAll('button[type="submit"], input[type="submit"]').forEach(btn => {
                         btn.disabled = true;
                         btn.setAttribute('aria-busy', 'true');
@@ -262,6 +394,7 @@
                     document.querySelectorAll('[data-submitting="true"]').forEach(el => {
                         el.removeAttribute('data-submitting');
                         if (el instanceof HTMLFormElement) {
+                            el.querySelectorAll('[data-submitter-mirror="true"]').forEach(mirror => mirror.remove());
                             el.querySelectorAll('button[type="submit"], input[type="submit"]').forEach(btn => {
                                 btn.disabled = false;
                                 btn.removeAttribute('aria-busy');
@@ -272,6 +405,124 @@
                             el.removeAttribute('aria-disabled');
                         }
                     });
+                });
+            })();
+        </script>
+
+        <!-- Controlador de ações por toque/clique e seleção em lote -->
+        <script>
+            (() => {
+                'use strict';
+
+                const clearActiveRevealItems = () => {
+                    document.querySelectorAll('.hover-reveal-item.is-active').forEach(el => {
+                        el.classList.remove('is-active');
+                    });
+                };
+
+                const syncBulkContainer = container => {
+                    const checkboxes = Array.from(container.querySelectorAll('[data-bulk-checkbox]'));
+                    let selectedCount = 0;
+
+                    checkboxes.forEach(checkbox => {
+                        if (checkbox.checked) {
+                            selectedCount += 1;
+                        }
+                        const revealItem = checkbox.closest('.hover-reveal-item');
+                        if (revealItem) {
+                            revealItem.classList.toggle('is-selected', checkbox.checked);
+                        }
+                    });
+
+                    container.querySelectorAll('[data-bulk-count]').forEach(el => {
+                        el.textContent = String(selectedCount);
+                    });
+
+                    const toolbar = container.querySelector('[data-bulk-toolbar]');
+                    if (toolbar) {
+                        toolbar.classList.toggle('d-none', selectedCount === 0);
+                    }
+
+                    const selectAll = container.querySelector('[data-select-all]');
+                    if (selectAll) {
+                        const total = checkboxes.length;
+                        selectAll.checked = total > 0 && selectedCount === total;
+                        selectAll.indeterminate = selectedCount > 0 && selectedCount < total;
+                    }
+                };
+
+                const resetBulkContainer = container => {
+                    container.querySelectorAll('[data-bulk-checkbox]').forEach(checkbox => {
+                        checkbox.checked = false;
+                    });
+                    const selectAll = container.querySelector('[data-select-all]');
+                    if (selectAll) {
+                        selectAll.checked = false;
+                        selectAll.indeterminate = false;
+                    }
+                    syncBulkContainer(container);
+                };
+
+                const initBulkControllers = () => {
+                    document.querySelectorAll('[data-bulk-container]').forEach(syncBulkContainer);
+                };
+
+                document.addEventListener('click', event => {
+                    if (!(event.target instanceof Element)) return;
+
+                    const clearBtn = event.target.closest('[data-bulk-clear]');
+                    if (clearBtn) {
+                        const container = clearBtn.closest('[data-bulk-container]');
+                        if (container) {
+                            resetBulkContainer(container);
+                        }
+                        return;
+                    }
+
+                    const item = event.target.closest('.hover-reveal-item');
+                    if (!item) {
+                        clearActiveRevealItems();
+                        return;
+                    }
+
+                    if (event.target.closest('a, button, input, label, select, textarea')) {
+                        return;
+                    }
+
+                    const shouldActivate = !item.classList.contains('is-active');
+                    clearActiveRevealItems();
+                    if (shouldActivate) {
+                        item.classList.add('is-active');
+                    }
+                });
+
+                document.addEventListener('change', event => {
+                    const target = event.target;
+                    if (!(target instanceof HTMLInputElement)) return;
+
+                    const container = target.closest('[data-bulk-container]');
+                    if (!container) return;
+
+                    if (target.matches('[data-select-all]')) {
+                        container.querySelectorAll('[data-bulk-checkbox]').forEach(checkbox => {
+                            checkbox.checked = target.checked;
+                        });
+                        syncBulkContainer(container);
+                    } else if (target.matches('[data-bulk-checkbox]')) {
+                        syncBulkContainer(container);
+                    }
+                });
+
+                if (document.readyState === 'loading') {
+                    window.addEventListener('DOMContentLoaded', initBulkControllers);
+                } else {
+                    initBulkControllers();
+                }
+
+                window.addEventListener('pageshow', event => {
+                    if (!event.persisted) return;
+                    clearActiveRevealItems();
+                    document.querySelectorAll('[data-bulk-container]').forEach(resetBulkContainer);
                 });
             })();
         </script>

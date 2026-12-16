@@ -4,6 +4,7 @@ from django.urls import path
 from django.views.generic import TemplateView
 
 from notes.views import (
+    NoteBulkActionView,
     NoteCreateView,
     NoteDeleteView,
     NoteDetailView,
@@ -11,6 +12,7 @@ from notes.views import (
     NoteUpdateView,
 )
 from todos.views import (
+    TodoBulkActionView,
     TodoCompleteView,
     TodoCreateView,
     TodoDeleteView,
@@ -29,11 +31,13 @@ urlpatterns = [
     path("todos/update/<int:pk>", TodoUpdateView.as_view(), name="todo_update"),
     path("todos/delete/<int:pk>", TodoDeleteView.as_view(), name="todo_delete"),
     path("todos/complete/<int:pk>", TodoCompleteView.as_view(), name="todo_complete"),
+    path("todos/bulk", TodoBulkActionView.as_view(), name="todo_bulk_action"),
 
     path("notes/", NoteListView.as_view(), name="note_list"),
     path("notes/create", NoteCreateView.as_view(), name="note_create"),
     path("notes/update/<int:pk>", NoteUpdateView.as_view(), name="note_update"),
     path("notes/delete/<int:pk>", NoteDeleteView.as_view(), name="note_delete"),
+    path("notes/bulk", NoteBulkActionView.as_view(), name="note_bulk_action"),
     path('notes/<int:pk>/', NoteDetailView.as_view(), name='note_detail'),
 
     path('login', CustomLoginView.as_view(), name='login'),

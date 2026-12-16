@@ -3,30 +3,138 @@
 {% block page_title %}Minhas Notas{% endblock page_title %}
 
 {% block content %}
-    <div class="d-flex justify-content-between align-items-center mb-4">
-        <h1>Minhas Notas</h1>
-        <a href="{% url 'note_create' %}" class="btn btn-primary">Nova Nota</a>
+<div data-bulk-container>
+    <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-4">
+        <div class="d-flex align-items-center gap-2">
+            <h1 class="h2 mb-0">Minhas Notas</h1>
+            <span class="badge rounded-pill text-bg-secondary">{{ note_list|length }}</span>
+        </div>
+        <div class="d-flex flex-wrap align-items-center gap-3">
+            {% if note_list %}
+                <div class="form-check mb-0">
+                    <input
+                        type="checkbox"
+                        class="form-check-input"
+                        id="selectAllNotes"
+                        data-select-all
+                        aria-label="Selecionar todas as notas"
+                    >
+                    <label class="form-check-label small text-body-secondary" for="selectAllNotes">
+                        Selecionar todas
+                    </label>
+                </div>
+            {% endif %}
+            <a href="{% url 'note_create' %}" class="btn btn-primary">
+                <i class="bi bi-plus-lg me-1" aria-hidden="true"></i>
+                <span>Nova Nota</span>
+            </a>
+        </div>
     </div>
 
-    <div class="row">
-        {% for note in object_list %}
-            <div class="col-md-4 mb-3">
-                <div class="card h-100 shadow-sm">
-                    <div class="card-body d-flex flex-column">
-                        <h5 class="card-title">{{ note.title }}</h5>
-                        <p class="card-text flex-grow-1">{{ note.body|truncatechars:100 }}</p>
-                        <p class="text-body-secondary"><small>Criado em: {{ note.created_at|date:"d/m/Y" }}</small></p>
-                        
-                        <div class="mt-2">
-                            <a href="{% url 'note_update' note.pk %}" class="btn btn-secondary btn-sm">Editar</a>
-                            <a href="{% url 'note_delete' note.pk %}" class="btn btn-danger btn-sm">Excluir</a>
-                            <a href="{% url 'note_detail' note.pk %}" class="btn btn-outline-primary btn-sm">Ver Detalhes</a>
+    {% if note_list %}
+        <form method="post" action="{% url 'note_bulk_action' %}" id="note-bulk-form">
+            {% csrf_token %}
+
+            <div class="bulk-toolbar d-none mb-3 d-flex flex-wrap align-items-center justify-content-between gap-2" data-bulk-toolbar>
+                <div class="small fw-medium">
+                    <span data-bulk-count>0</span> selecionada(s)
+                </div>
+                <div class="d-flex flex-wrap align-items-center gap-2">
+                    <button type="button" class="btn btn-sm btn-outline-danger" data-bs-toggle="modal" data-bs-target="#noteBulkDeleteModal">
+                        <i class="bi bi-trash3 me-1" aria-hidden="true"></i>
+                        <span>Excluir selecionadas</span>
+                    </button>
+                    <button type="button" class="btn btn-sm btn-link text-body-secondary text-decoration-none" data-bulk-clear>
+                        <span>Limpar seleção</span>
+                    </button>
+                </div>
+            </div>
+
+            <div class="modal fade" id="noteBulkDeleteModal" tabindex="-1" aria-labelledby="noteBulkDeleteModalLabel" aria-hidden="true">
+                <div class="modal-dialog modal-dialog-centered">
+                    <div class="modal-content">
+                        <div class="modal-header">
+                            <h2 class="modal-title fs-5" id="noteBulkDeleteModalLabel">Excluir notas selecionadas</h2>
+                            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fechar">
+                                <span class="visually-hidden">Fechar</span>
+                            </button>
+                        </div>
+                        <div class="modal-body">
+                            <p class="mb-0">
+                                Tem certeza que deseja excluir <strong data-bulk-count>0</strong> nota(s) selecionada(s)?
+                                Esta ação não pode ser desfeita.
+                            </p>
+                        </div>
+                        <div class="modal-footer">
+                            <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">
+                                <span>Cancelar</span>
+                            </button>
+                            <button type="submit" name="action" value="delete" class="btn btn-danger">
+                                <span>Confirmar exclusão</span>
+                            </button>
                         </div>
                     </div>
                 </div>
             </div>
-        {% empty %}
-            <p class="text-body-secondary">Nenhuma nota criada.</p>
-        {% endfor %}
-    </div>
+
+            <div class="row g-3">
+                {% for note in note_list %}
+                    <div class="col-12 col-md-6 col-lg-4">
+                        <div class="card h-100 page-card hover-reveal-item">
+                            <div class="card-body d-flex flex-column">
+                                <div class="d-flex align-items-start justify-content-between gap-2 mb-2">
+                                    <div class="d-flex align-items-start gap-2 min-w-0 flex-grow-1">
+                                        <input
+                                            type="checkbox"
+                                            class="form-check-input mt-1 flex-shrink-0"
+                                            name="selected_ids"
+                                            value="{{ note.pk }}"
+                                            data-bulk-checkbox
+                                            aria-label="Selecionar {{ note.title }}"
+                                        >
+                                        <h2 class="h6 card-title mb-0 text-break">
+                                            <a href="{% url 'note_detail' note.pk %}" class="text-decoration-none link-body-emphasis fw-semibold">{{ note.title }}</a>
+                                        </h2>
+                                    </div>
+                                    <div class="hover-actions d-inline-flex align-items-center gap-1 flex-shrink-0">
+                                        <a href="{% url 'note_detail' note.pk %}" class="btn-icon">
+                                            <i class="bi bi-box-arrow-up-right" aria-hidden="true"></i>
+                                            <span class="icon-label">Ver detalhes</span>
+                                        </a>
+                                        <a href="{% url 'note_update' note.pk %}" class="btn-icon">
+                                            <i class="bi bi-pencil" aria-hidden="true"></i>
+                                            <span class="icon-label">Editar</span>
+                                        </a>
+                                        <a href="{% url 'note_delete' note.pk %}" class="btn-icon btn-icon-danger">
+                                            <i class="bi bi-trash3" aria-hidden="true"></i>
+                                            <span class="icon-label">Excluir</span>
+                                        </a>
+                                    </div>
+                                </div>
+
+                                <p class="card-text text-body-secondary small flex-grow-1 mb-3">{{ note.body|truncatechars:140 }}</p>
+
+                                <div class="text-body-secondary small mt-auto pt-2 border-top">
+                                    <i class="bi bi-calendar3 me-1" aria-hidden="true"></i>{{ note.created_at|date:"d/m/Y" }}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        </form>
+    {% else %}
+        <div class="page-card p-5 text-center">
+            <div class="text-body-secondary mb-2">
+                <i class="bi bi-journal-text fs-1" aria-hidden="true"></i>
+            </div>
+            <h2 class="h5 mb-1">Nenhuma nota criada</h2>
+            <p class="text-body-secondary mb-3">Registre ideias, anotações e lembretes importantes em um só lugar.</p>
+            <a href="{% url 'note_create' %}" class="btn btn-primary">
+                <i class="bi bi-plus-lg me-1" aria-hidden="true"></i>
+                <span>Nova Nota</span>
+            </a>
+        </div>
+    {% endif %}
+</div>
 {% endblock content %}
